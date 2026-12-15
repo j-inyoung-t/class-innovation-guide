@@ -196,3 +196,6 @@ ul.ic-list li .li-ic{position:absolute;left:0;top:2px;margin:0}
 .sub-head h4.sub{margin:0}
 .link-btn{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:#fff;background:var(--blue,#2c4f8c);border-radius:8px;padding:7px 14px;text-decoration:none;white-space:nowrap}
 .link-btn:hover{filter:brightness(1.1)}
+ul.todo-list li{padding-left:28px}
+ul.ic-list.plain{list-style:disc;padding-left:22px}
+ul.ic-list.plain li{padding-left:0}

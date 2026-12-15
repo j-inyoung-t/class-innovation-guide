@@ -4,7 +4,7 @@
   var v = document.getElementById('pdf-ver');
   if (v && C.PDF_UPDATED) v.textContent = '· ' + C.PDF_UPDATED + ' 수정';
   var info = document.getElementById('pdf-info');
-  if (info && C.PDF_PAGES) info.textContent = '강의 슬라이드 ' + C.PDF_PAGES + '쪽 · ' + (C.PDF_UPDATED || '') + ' 수정 · 학생 얼굴은 흐리게 처리';
+  // (PDF 정보 줄은 표시하지 않음)
   document.querySelectorAll('a[href="files/lecture.pdf"]').forEach(function(a){
     a.href = 'files/lecture.pdf?v=' + encodeURIComponent(C.PDF_UPDATED || '1');
   });
