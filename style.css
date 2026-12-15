@@ -199,3 +199,12 @@ ul.ic-list li .li-ic{position:absolute;left:0;top:2px;margin:0}
 ul.todo-list li{padding-left:28px}
 ul.ic-list.plain{list-style:disc;padding-left:22px}
 ul.ic-list.plain li{padding-left:0}
+.ex-note{font-size:12.5px;color:var(--muted);margin-left:10px;vertical-align:middle}
+details.ex>summary{vertical-align:middle}
+details.ex>summary{all:unset;display:flex;align-items:center;flex-wrap:wrap;gap:4px;cursor:pointer;list-style:none}
+details.ex>summary::before{content:none}
+details.ex>summary:hover,details.ex[open]>summary{background:none}
+details.ex .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 10px;background:#fff;user-select:none}
+details.ex .pill::before{content:"🖼";font-size:12px}
+details.ex>summary:hover .pill,details.ex[open] .pill{background:var(--soft);color:var(--text)}
+.ex-note{margin-left:8px}
