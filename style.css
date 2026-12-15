@@ -208,3 +208,7 @@ details.ex .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;c
 details.ex .pill::before{content:"🖼";font-size:12px}
 details.ex>summary:hover .pill,details.ex[open] .pill{background:var(--soft);color:var(--text)}
 .ex-note{margin-left:8px}
+.edunet-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 6px}
+.edunet-bar .link-btn{background:#e8a817;color:#2b2200;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.edunet-bar .muted{font-size:13px}
+.title-toggle>summary{font-weight:600}
