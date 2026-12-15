@@ -24,42 +24,29 @@
     });
   });
 
-  // 탭
-  var pages = Array.prototype.slice.call(document.querySelectorAll('.tabpage'));
-  var ids = pages.map(function(p){ return p.id; });
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('#tabs a'));
-  function title(id){ var t = tabs.filter(function(a){ return a.dataset.t === id; })[0]; return t ? t.textContent.replace(/^(\d\d)/, '$1 ') : ''; }
-  pages.forEach(function(p, i){
-    if (p.id === 'home') return;
-    var nav = document.createElement('div'); nav.className = 'pager';
-    var prev = ids[i-1], next = ids[i+1];
-    nav.innerHTML = (prev ? '<a class="prev" href="#' + prev + '"><small>← 이전</small><b>' + title(prev) + '</b></a>' : '<span></span>') +
-                    (next ? '<a class="next" href="#' + next + '"><small>다음 →</small><b>' + title(next) + '</b></a>' : '');
-    p.appendChild(nav);
-  });
-  var home = document.getElementById('home');
-  var hnav = document.createElement('div'); hnav.className = 'pager';
-  hnav.innerHTML = '<span></span><a class="next" href="#about"><small>다음 →</small><b>' + title('about') + '</b></a>';
-  home.appendChild(hnav);
-  function show(id, scroll){
-    if (ids.indexOf(id) < 0) id = 'home';
-    pages.forEach(function(p){ p.hidden = p.id !== id; });
-    tabs.forEach(function(a){ a.classList.toggle('on', a.dataset.t === id); });
-    var on = tabs.filter(function(a){ return a.dataset.t === id; })[0];
-    if (on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'center'});
-    if (scroll !== false) window.scrollTo(0, 0);
+  // 위쪽 탭: 본문 바로가기 + 질문 게시판 따로 보기
+  var doc = document.getElementById('doc'), qna = document.getElementById('qna');
+  var links = Array.prototype.slice.call(document.querySelectorAll('#tabrow a'));
+  var secLinks = links.filter(function(a){ return a.hasAttribute('data-sec'); });
+  var qTab = document.querySelector('#tabrow .tab-q');
+  var secs = secLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function setOn(el){ links.forEach(function(a){ a.classList.toggle('on', a === el); }); if (el && el.scrollIntoView) el.scrollIntoView({block:'nearest', inline:'center'}); }
+  function onScroll(){
+    if (doc.hidden) return;
+    var y = window.scrollY + 110, idx = -1;
+    secs.forEach(function(s, i){ if (s && s.offsetTop <= y) idx = i; });
+    setOn(idx >= 0 ? secLinks[idx] : null);
   }
-  document.addEventListener('click', function(e){
-    var a = e.target.closest && e.target.closest('a[href^="#"]');
-    if (!a) return;
-    var id = a.getAttribute('href').slice(1);
-    if (ids.indexOf(id) < 0) return;
-    e.preventDefault();
-    if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
-    show(id);
-  });
-  window.addEventListener('popstate', function(){ show(location.hash.slice(1)); });
-  show(location.hash.slice(1), false);
+  function route(scroll){
+    var id = location.hash.slice(1);
+    if (id === 'qna'){ doc.hidden = true; qna.hidden = false; setOn(qTab); window.scrollTo(0, 0); loadQ(); return; }
+    var wasQ = doc.hidden; doc.hidden = false; qna.hidden = true;
+    var t = id && document.getElementById(id);
+    if (t && scroll !== false) t.scrollIntoView(); else if (wasQ) window.scrollTo(0, 0);
+    onScroll();
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('hashchange', function(){ route(); });
 
   // 질문 게시판
   var list = document.getElementById('qlist'), cnt = document.getElementById('qcount');
@@ -101,5 +88,6 @@
       .catch(function(){ msg.textContent = '올리지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; })
       .finally(function(){ btn.disabled = false; });
   });
-  loadQ();
+  route(false);
+  if (location.hash.slice(1) && location.hash !== '#qna') setTimeout(function(){ var t=document.getElementById(location.hash.slice(1)); if(t) t.scrollIntoView(); }, 50);
 })();
