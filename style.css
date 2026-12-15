@@ -176,3 +176,8 @@ h4.sub{font-size:15px;margin:22px 0 8px}
 table.titles td:last-child,table.titles th:first-child{white-space:nowrap}
 table.titles td{font-size:14px}
 @media (max-width:600px){.thumbs figure{width:calc(50% - 6px)}}
+/* 복사 방지 */
+#doc,.tabrow,.topbar,#qlist{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#doc img,#qlist img,.lightbox img{-webkit-user-drag:none;user-drag:none;pointer-events:auto}
+input,textarea{-webkit-user-select:text;user-select:text}
+@media print{body{display:none}}

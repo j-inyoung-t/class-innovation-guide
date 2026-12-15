@@ -103,3 +103,13 @@
   });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') lb.hidden = true; });
 })();
+(function(){
+  function editable(t){ return t && t.closest && t.closest('input,textarea,[contenteditable="true"]'); }
+  ['copy','cut','contextmenu','selectstart','dragstart'].forEach(function(ev){
+    document.addEventListener(ev, function(e){ if (!editable(e.target)) e.preventDefault(); });
+  });
+  document.addEventListener('keydown', function(e){
+    var k = (e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && (k === 'c' || k === 'x' || k === 'a' || k === 's' || k === 'p' || k === 'u') && !editable(e.target)) e.preventDefault();
+  });
+})();
