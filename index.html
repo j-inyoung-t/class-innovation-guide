@@ -11,25 +11,24 @@
 </head>
 <body>
 <header class="topbar">
-  <button class="menu-btn" aria-label="목차 열기" onclick="document.body.classList.toggle('nav-open')">☰</button>
-  <div class="crumb">수업혁신사례연구대회의 준비와 실제</div>
+  <a class="crumb" href="#home">수업혁신사례연구대회의 준비와 실제</a>
   <a class="top-pdf" href="files/lecture.pdf" download>PDF 받기</a>
 </header>
 
-<nav class="sidebar" id="toc">
-  <div class="side-title">목차</div>
-  <a href="#download"><b>PDF</b>강의 자료</a>
-  <a href="#about"><b>01</b>대회 한눈에 보기</a>
-  <a href="#schedule"><b>02</b>연간 일정과 월별 준비</a>
-  <a href="#criteria"><b>03</b>심사 기준과 최근 경향</a>
-  <a href="#topic"><b>04</b>주제와 제목</a>
-  <a href="#report"><b>05</b>연구 보고서</a>
-  <a href="#video"><b>06</b>수업 동영상</a>
-  <a href="#tips"><b>07</b>준비 Tip</a>
-  <a href="#qna" class="side-qna"><b>Q&amp;A</b>질문 게시판</a>
+<nav class="tabs" id="tabs" aria-label="페이지 탭">
+  <a href="#home" data-t="home">처음</a>
+  <a href="#about" data-t="about"><b>01</b>대회 한눈에 보기</a>
+  <a href="#schedule" data-t="schedule"><b>02</b>연간 일정</a>
+  <a href="#criteria" data-t="criteria"><b>03</b>심사 기준</a>
+  <a href="#topic" data-t="topic"><b>04</b>주제와 제목</a>
+  <a href="#report" data-t="report"><b>05</b>연구 보고서</a>
+  <a href="#video" data-t="video"><b>06</b>수업 동영상</a>
+  <a href="#tips" data-t="tips"><b>07</b>준비 Tip</a>
+  <a href="#qna" data-t="qna" class="tab-qna">질문 게시판</a>
 </nav>
 
 <main class="page">
+  <div id="home" class="tabpage">
   <header class="hero">
     <div class="hero-text">
       <p class="eyebrow">2027 수업혁신사례연구대회 준비를 위한 설명회 및 사례 나눔</p>
@@ -54,8 +53,23 @@
     <div class="callout c-gray"><span class="ci">안내</span><div>강의 뒤에 슬라이드를 고치면 이 파일도 새 버전으로 바뀝니다. 궁금한 점은 맨 아래 <a href="#qna">질문 게시판</a>에 남겨 주세요.</div></div>
   </section>
 
+  <section class="overview">
+    <h2><span class="no">목차</span>탭으로 넘겨 보기</h2>
+    <div class="ov-grid">
+      <a href="#about" class="ov"><b>01</b><span>대회 한눈에 보기</span><small>추진 목적, 진행 절차, 제출물</small></a>
+      <a href="#schedule" class="ov"><b>02</b><span>연간 일정과 월별 준비</span><small>12월부터 이듬해까지 할 일</small></a>
+      <a href="#criteria" class="ov"><b>03</b><span>심사 기준과 최근 경향</span><small>1차 기준 3개년 변화, 지역 계획 확인</small></a>
+      <a href="#topic" class="ov"><b>04</b><span>주제와 제목</span><small>우리 학생의 문제에서 출발하기</small></a>
+      <a href="#report" class="ov"><b>05</b><span>연구 보고서</span><small>25쪽 구성, 작성 Tip, 제출 전 점검</small></a>
+      <a href="#video" class="ov"><b>06</b><span>수업 동영상</span><small>2차 기준, 제출 규정, 자막</small></a>
+      <a href="#tips" class="ov"><b>07</b><span>준비 Tip</span><small>시작이 반이다</small></a>
+      <a href="#qna" class="ov ov-q"><b>Q&amp;A</b><span>질문 게시판</span><small>궁금한 점 남기기</small></a>
+    </div>
+  </section>
+  </div>
+
   <!-- 1. 대회 -->
-  <section id="about">
+  <section id="about" class="tabpage">
     <h2><span class="no">01</span>대회 한눈에 보기</h2>
     <h3>추진 목적 (2026 요강)</h3>
     <ul>
@@ -112,7 +126,7 @@
   </section>
 
   <!-- 2. 일정 -->
-  <section id="schedule">
+  <section id="schedule" class="tabpage">
     <h2><span class="no">02</span>연간 일정과 월별 준비</h2>
     <div class="callout c-red"><span class="ci">POINT</span><div><b>수업은 오히려 쉬워요!</b> 시간이 많이 드는 건 <b>사전 준비 + 보고서 작성</b></div></div>
     <div class="table-wrap"><table class="sched">
@@ -179,7 +193,7 @@
   </section>
 
   <!-- 3. 심사 기준 -->
-  <section id="criteria">
+  <section id="criteria" class="tabpage">
     <h2><span class="no">03</span>심사 기준과 최근 경향</h2>
     <h3>연구 보고서(1차) 심사 기준 <span class="muted">100점</span></h3>
     <div class="table-wrap"><table class="crit">
@@ -256,7 +270,7 @@
   </section>
 
   <!-- 4. 주제와 제목 -->
-  <section id="topic">
+  <section id="topic" class="tabpage">
     <h2><span class="no">04</span>주제와 제목</h2>
     <h3>나는 어떤 수업을 하고 싶은가?</h3>
     <p>수업 혁신이란? 2022 개정 교육과정? 새로운 에듀테크? 화려한 디자인의 PPT? 거창한 프로젝트형 수업? 학생들의 화려한 결과물?</p>
@@ -321,7 +335,7 @@
   </section>
 
   <!-- 5. 보고서 -->
-  <section id="report">
+  <section id="report" class="tabpage">
     <h2><span class="no">05</span>연구 보고서</h2>
     <div class="callout c-yellow"><span class="ci">흐름</span><div><b>왜 바꾸었는가 → 무엇을 설계했는가 → 어떻게 실천했는가 → 그래서 무엇이 달라졌는가</b><br>연구 제목 - 연구의 목적 - 검사 도구 - 결과 분석 - 결론이 하나의 방향으로 연결되도록</div></div>
 
@@ -465,7 +479,7 @@
   </section>
 
   <!-- 6. 영상 -->
-  <section id="video">
+  <section id="video" class="tabpage">
     <h2><span class="no">06</span>수업 동영상</h2>
     <h3>전국 2차 심사 기준 <span class="muted">100점</span></h3>
     <div class="table-wrap"><table>
@@ -508,7 +522,7 @@
   </section>
 
   <!-- 7. Tip -->
-  <section id="tips">
+  <section id="tips" class="tabpage">
     <h2><span class="no">07</span>준비 Tip</h2>
     <div class="tipgrid">
       <div class="tip"><b>'왜 이 수업을 했는가?' 설득력과 진정성</b><p>연구대회의 핵심은 수업 그 자체가 아니다! 교실에서 마주한 고민이 출발점이어야 설득력과 진정성이 생긴다.</p></div>
@@ -533,7 +547,7 @@
   </section>
 
   <!-- 8. Q&A -->
-  <section id="qna">
+  <section id="qna" class="tabpage">
     <h2><span class="no">Q&amp;A</span>질문 게시판</h2>
     <p class="muted">질문을 남기면 확인 후 답변을 달아 드립니다. 질문과 답변은 이 페이지에 함께 보입니다. 학교명, 학생 정보 등 개인정보는 적지 말아 주세요.</p>
     <form id="qform" class="qform" autocomplete="off">
