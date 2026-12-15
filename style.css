@@ -145,3 +145,34 @@ dl.faq dd{margin:2px 0 0 0;color:#5f5e5b}
 .back:hover{color:var(--text)}
 .tabrow a:first-child{margin-left:auto}
 .tabrow a:last-child{margin-right:auto}
+.hero-by{font-size:15px;margin:2px 0 6px}
+.hero-by .muted{font-size:13.5px;margin-left:6px}
+.notice{font-size:12.5px;line-height:1.6;color:var(--muted);margin:10px 2px 0}
+.notice a{color:var(--muted)}
+.gallery{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;margin:8px 0;scroll-snap-type:x proximity}
+.gallery figure{flex:none;width:210px;margin:0;scroll-snap-align:start}
+.gallery.wide figure{width:300px}
+.gallery img{width:100%;display:block;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;background:#fff;box-shadow:0 1px 3px rgba(15,15,15,.06)}
+.gallery figcaption{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45}
+.gallery figcaption b{display:block;color:var(--text);font-size:13.5px}
+.tip{position:relative;padding-left:58px}
+.tip-ic{position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:8px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:18px}
+.lightbox{position:fixed;inset:0;background:rgba(15,15,15,.82);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:100%;max-height:88vh;border-radius:6px;background:#fff}
+.lightbox p{color:#eee;font-size:14px;margin-top:10px}
+details.ex{margin:10px 0 6px}
+details.ex>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 10px;background:#fff;user-select:none}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary::before{content:"🖼";font-size:12px}
+details.ex>summary:hover{background:var(--soft);color:var(--text)}
+details.ex[open]>summary{color:var(--text);background:var(--soft)}
+.thumbs{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.thumbs figure{margin:0;width:180px}
+.thumbs img{width:100%;display:block;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;background:#fff}
+.thumbs img:hover{box-shadow:0 2px 8px rgba(15,15,15,.12)}
+.thumbs figcaption{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.4}
+h4.sub{font-size:15px;margin:22px 0 8px}
+table.titles td:last-child,table.titles th:first-child{white-space:nowrap}
+table.titles td{font-size:14px}
+@media (max-width:600px){.thumbs figure{width:calc(50% - 6px)}}

@@ -91,3 +91,15 @@
   route(false);
   if (location.hash.slice(1) && location.hash !== '#qna') setTimeout(function(){ var t=document.getElementById(location.hash.slice(1)); if(t) t.scrollIntoView(); }, 50);
 })();
+(function(){
+  var lb = document.getElementById('lightbox'); if (!lb) return;
+  var im = lb.querySelector('img'), cap = lb.querySelector('p');
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (t.matches && t.matches('.gallery img, .thumbs img')){
+      im.src = t.src; var fc = t.parentNode.querySelector('figcaption'); cap.textContent = fc ? fc.textContent : '';
+      lb.hidden = false;
+    } else if (!lb.hidden && lb.contains(t)) { lb.hidden = true; }
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') lb.hidden = true; });
+})();
