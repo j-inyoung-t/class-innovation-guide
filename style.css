@@ -168,7 +168,7 @@ details.ex>summary::before{content:"🖼";font-size:12px}
 details.ex>summary:hover{background:var(--soft);color:var(--text)}
 details.ex[open]>summary{color:var(--text);background:var(--soft)}
 .thumbs{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
-.thumbs figure{margin:0;width:180px}
+.thumbs figure{margin:0;width:168px}
 .thumbs img{width:100%;display:block;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;background:#fff}
 .thumbs img:hover{box-shadow:0 2px 8px rgba(15,15,15,.12)}
 .thumbs figcaption{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.4}
@@ -181,3 +181,4 @@ table.titles td{font-size:14px}
 #doc img,#qlist img,.lightbox img{-webkit-user-drag:none;user-drag:none;pointer-events:auto}
 input,textarea{-webkit-user-select:text;user-select:text}
 @media print{body{display:none}}
+.thumbs img{height:130px;object-fit:cover;object-position:top center}
