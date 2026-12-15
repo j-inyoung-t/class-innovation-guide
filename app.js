@@ -156,7 +156,7 @@
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') lb.hidden = true; });
 })();
 (function(){
-  function editable(t){ return t && t.closest && t.closest('input,textarea,[contenteditable="true"]'); }
+  function editable(t){ return t && t.closest && t.closest('input,textarea,[contenteditable="true"],.qr-url'); }
   ['copy','cut','contextmenu','selectstart','dragstart'].forEach(function(ev){
     document.addEventListener(ev, function(e){ if (!editable(e.target)) e.preventDefault(); });
   });
