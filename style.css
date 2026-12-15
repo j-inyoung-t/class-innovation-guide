@@ -182,3 +182,13 @@ table.titles td{font-size:14px}
 input,textarea{-webkit-user-select:text;user-select:text}
 @media print{body{display:none}}
 .thumbs img{height:130px;object-fit:cover;object-position:top center}
+.li-ic{display:inline-block;width:22px;margin-right:6px;text-align:center;font-size:15px}
+ul.todo-list li{padding-left:28px}
+ul.todo-list li .li-ic{margin-left:2px}
+ul.ic-list{list-style:none;padding-left:0}
+ul.ic-list li{padding:2px 0}
+ul.todo-list b,ul.ic-list b{font-weight:700;color:#1f1f1f;background:linear-gradient(transparent 55%,#fde68a 55%);padding:0 2px}
+ul.todo-list li{padding-left:56px}
+ul.todo-list li .li-ic{position:absolute;left:26px;top:3px;margin:0}
+ul.ic-list li{position:relative;padding-left:30px}
+ul.ic-list li .li-ic{position:absolute;left:0;top:2px;margin:0}
