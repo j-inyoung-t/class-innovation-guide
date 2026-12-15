@@ -52,17 +52,68 @@
   var list = document.getElementById('qlist'), cnt = document.getElementById('qcount');
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function fmt(t){ if(!t) return ''; var d = new Date(t); if (isNaN(d)) return esc(t); return d.getFullYear() + '. ' + (d.getMonth()+1) + '. ' + d.getDate() + '.'; }
+  var cache = {};
   function render(items){
     cnt.textContent = items.length ? items.length + '개' : '';
+    cache = {}; items.forEach(function(q){ cache[q.id] = q; });
     if (!items.length){ list.innerHTML = '<div class="muted pad">아직 질문이 없습니다. 첫 질문을 남겨 주세요.</div>'; return; }
     list.innerHTML = items.map(function(q){
-      return '<div class="qitem"><div class="qtop"><b style="color:#37352f">' + esc(q.name || '익명') + '</b>' +
-        (q.tag ? '<span class="tag tag-gray">' + esc(q.tag) + '</span>' : '') + '<span>' + fmt(q.time) + '</span></div>' +
+      return '<div class="qitem" data-id="' + esc(q.id) + '"><div class="qtop"><b style="color:#37352f">' + esc(q.name || '익명') + '</b>' +
+        (q.tag ? '<span class="tag tag-gray">' + esc(q.tag) + '</span>' : '') + '<span>' + fmt(q.time) + (q.edited ? ' · 수정됨' : '') + '</span>' +
+        (q.editable ? '<span class="qact"><button type="button" data-act="edit">수정</button><button type="button" data-act="delete">삭제</button></span>' : '') + '</div>' +
         '<div class="qtext">' + esc(q.question) + '</div>' +
         (q.answer ? '<div class="answer"><span class="who">강사 답변</span>' + esc(q.answer) + '</div>' : '<span class="pending">답변 준비 중</span>') +
-        '</div>';
+        '<div class="qpanel" hidden></div></div>';
     }).join('');
   }
+  function post(body){
+    return fetch(C.API_URL, { method:'POST', body: JSON.stringify(body) }).then(function(r){ return r.json(); });
+  }
+  function pinBox(){ return '<input class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리">'; }
+  list.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var item = b.closest('.qitem'); if (!item) return;
+    var id = item.getAttribute('data-id'), panel = item.querySelector('.qpanel'), act = b.getAttribute('data-act');
+    function say(t){ var m = panel.querySelector('.pmsg'); if (m) m.textContent = t; }
+    if (act === 'edit' || act === 'delete'){
+      if (!panel.hidden && panel.getAttribute('data-mode') === act){ panel.hidden = true; return; }
+      panel.setAttribute('data-mode', act); panel.hidden = false;
+      panel.innerHTML = '<div class="prow">' + pinBox() + (act === 'edit'
+        ? '<button type="button" class="btn small" data-act="check">확인</button>'
+        : '<button type="button" class="btn small btn-red" data-act="del-go">지우기</button>') +
+        '<button type="button" class="btn btn-ghost small" data-act="cancel">취소</button><span class="pmsg muted"></span></div>';
+      panel.querySelector('.pin').focus();
+      return;
+    }
+    if (act === 'cancel'){ panel.hidden = true; return; }
+    var pinEl = panel.querySelector('.pin'), pin = pinEl ? pinEl.value.trim() : panel.getAttribute('data-pin');
+    if (!/^[0-9]{4}$/.test(pin || '')){ say('비밀번호 숫자 4자리를 적어 주세요.'); return; }
+    b.disabled = true; say('확인하는 중…');
+    if (act === 'del-go'){
+      post({ action:'delete', id:id, pin:pin }).then(function(d){
+        if (d && d.ok){ say('지웠습니다.'); loadQ(); } else { say((d && d.error) || '지우지 못했습니다.'); b.disabled = false; }
+      }).catch(function(){ say('지우지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); b.disabled = false; });
+    } else if (act === 'check'){
+      post({ action:'check', id:id, pin:pin }).then(function(d){
+        if (!(d && d.ok)){ say((d && d.error) || '확인하지 못했습니다.'); b.disabled = false; return; }
+        panel.setAttribute('data-pin', pin);
+        panel.innerHTML = '<div class="qform edit"><div class="row"><input class="e-name" maxlength="20" placeholder="이름 또는 닉네임 (선택)"><input class="e-tag" maxlength="30" placeholder="학교급·교과 (선택)"></div>' +
+          '<textarea class="e-q" maxlength="1500"></textarea><div class="row end"><span class="pmsg muted"></span>' +
+          '<button type="button" class="btn btn-ghost small" data-act="cancel">취소</button><button type="button" class="btn small" data-act="save">고친 내용 저장</button></div></div>';
+        panel.querySelector('.e-name').value = d.name || ''; panel.querySelector('.e-tag').value = d.tag || ''; panel.querySelector('.e-q').value = d.question || '';
+        panel.querySelector('.e-q').focus();
+      }).catch(function(){ say('확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); b.disabled = false; });
+    } else if (act === 'save'){
+      var q = panel.querySelector('.e-q').value.trim();
+      if (!q){ say('질문을 적어 주세요.'); b.disabled = false; return; }
+      post({ action:'edit', id:id, pin:pin, name:panel.querySelector('.e-name').value, tag:panel.querySelector('.e-tag').value, question:q }).then(function(d){
+        if (d && d.ok){ say('저장했습니다.'); loadQ(); } else { say((d && d.error) || '저장하지 못했습니다.'); b.disabled = false; }
+      }).catch(function(){ say('저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); b.disabled = false; });
+    }
+  });
+  list.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && e.target.classList.contains('pin')){ e.preventDefault(); var b = e.target.parentNode.querySelector('.btn:not(.btn-ghost)'); if (b) b.click(); }
+  });
   function loadQ(){
     if (!C.API_URL){ list.innerHTML = '<div class="muted pad">질문 게시판을 준비하고 있습니다.</div>'; return; }
     list.innerHTML = '<div class="muted pad">불러오는 중…</div>';
@@ -78,7 +129,8 @@
     var fd = new FormData(form), body = {};
     fd.forEach(function(val, key){ body[key] = String(val).trim(); });
     if (!body.question){ msg.textContent = '질문을 적어 주세요.'; return; }
-    var btn = form.querySelector('button'); btn.disabled = true; msg.textContent = '올리는 중…';
+    if (!/^[0-9]{4}$/.test(body.pin || '')){ msg.textContent = '비밀번호는 숫자 4자리로 적어 주세요.'; return; }
+    var btn = form.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = '올리는 중…';
     fetch(C.API_URL, { method:'POST', body: JSON.stringify(body) })
       .then(function(r){ return r.json(); })
       .then(function(d){

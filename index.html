@@ -8,7 +8,7 @@
 <meta name="description" content="수업혁신사례연구대회 준비 과정 정리, 강의 PDF, 질문 게시판">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261216b">
+<link rel="stylesheet" href="style.css?v=20261216c">
 </head>
 <body>
 <header class="topbar">
@@ -569,7 +569,7 @@
       </div>
       <textarea name="question" maxlength="1500" required placeholder="궁금한 점을 적어 주세요"></textarea>
       <input name="website" class="hp" tabindex="-1" aria-hidden="true">
-      <div class="row end"><span id="qmsg" class="muted"></span><button class="btn" type="submit">질문 올리기</button></div>
+      <div class="row end"><input name="pin" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="비밀번호 숫자 4자리" title="숫자 4자리. 내 질문을 고치거나 지울 때 씁니다."><span class="pin-help muted">내 질문을 고치거나 지울 때 씁니다</span><span id="qmsg" class="muted"></span><button class="btn" type="submit">질문 올리기</button></div>
     </form>
     <div class="db-head"><span>질문 목록</span><span class="muted" id="qcount"></span><button class="btn btn-ghost small" id="qreload" type="button">새로고침</button></div>
     <div id="qlist" class="qlist"><div class="muted pad">불러오는 중…</div></div>
@@ -579,7 +579,7 @@
 </main>
 
 <div id="lightbox" class="lightbox" hidden><img alt=""><p></p></div>
-<script src="config.js?v=20261216b"></script>
-<script src="app.js?v=20261216b"></script>
+<script src="config.js?v=20261216c"></script>
+<script src="app.js?v=20261216c"></script>
 </body>
 </html>
