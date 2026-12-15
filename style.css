@@ -192,3 +192,7 @@ ul.todo-list li{padding-left:56px}
 ul.todo-list li .li-ic{position:absolute;left:26px;top:3px;margin:0}
 ul.ic-list li{position:relative;padding-left:30px}
 ul.ic-list li .li-ic{position:absolute;left:0;top:2px;margin:0}
+.sub-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 8px}
+.sub-head h4.sub{margin:0}
+.link-btn{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:#fff;background:var(--blue,#2c4f8c);border-radius:8px;padding:7px 14px;text-decoration:none;white-space:nowrap}
+.link-btn:hover{filter:brightness(1.1)}
