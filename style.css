@@ -258,3 +258,5 @@ ul.notice-list li{margin:2px 0}
 #download .file-card .btn{padding:5px 12px;font-size:13.5px}
 mark.hl{background:linear-gradient(transparent 50%,#fde68a 50%);color:inherit;font-weight:700;padding:0 2px}
 #about b{font-weight:700;color:#1f1f1f}
+.read-first .rf-body{flex:1}
+.read-first .rf-title{display:block;font-size:14.5px;margin-bottom:4px}
