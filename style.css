@@ -251,3 +251,8 @@ ul.notice-list li{margin:2px 0}
 .read-first ul.rf-text li{margin:1px 0}
 .read-first .link-btn{font-size:13.5px;padding:6px 12px}
 .rf-wrap{margin-top:18px}
+/* 강의 자료 카드 존재감 줄이기 */
+#download .file-card{padding:9px 12px;gap:12px}
+#download .file-ico{width:34px;height:40px;font-size:11px;border-radius:5px}
+#download .file-name{font-size:14.5px;font-weight:600}
+#download .file-card .btn{padding:5px 12px;font-size:13.5px}
