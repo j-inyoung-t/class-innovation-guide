@@ -1,5 +1,5 @@
 import pymupdf, cv2, numpy as np, json, sys
-PAGES=[19,35,37,44,45,71,74,75,101,102,103]
+PAGES=[20,36,38,45,46,75,78,79,102,103,107]
 thr=float(sys.argv[1]) if len(sys.argv)>1 else 0.45
 doc=pymupdf.open('deck.pdf'); Z=300/72
 det=cv2.FaceDetectorYN.create('yunet.onnx','',(320,320),thr,0.3,5000)
