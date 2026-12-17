@@ -2,5 +2,5 @@
 window.SITE_CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycby8vNU_V_Q8630sIiqZd0Ef8xyuvh088R-IzeRP9pDROPoSgBiVCkXUDNjgGojoMl5EXw/exec",
   PDF_UPDATED: "2026. 12. 17.",
-  PDF_PAGES: 114
+  PDF_PAGES: 115
 };
