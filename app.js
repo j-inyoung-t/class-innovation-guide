@@ -62,7 +62,12 @@
         (q.tag ? '<span class="tag tag-gray">' + esc(q.tag) + '</span>' : '') + '<span>' + fmt(q.time) + (q.edited ? ' · 수정됨' : '') + '</span>' +
         (q.editable ? '<span class="qact"><button type="button" data-act="edit">수정</button><button type="button" data-act="delete">삭제</button></span>' : '') + '</div>' +
         '<div class="qtext">' + esc(q.question) + '</div>' +
-        (q.answer ? '<div class="answer"><span class="who">강사 답변</span>' + esc(q.answer) + '</div>' : '<span class="pending">답변 준비 중</span>') +
+        (q.answer ? '<div class="answer"><span class="who">강사 답변</span>' + esc(q.answer) + '</div>' : '<span class="pending">강사 답변 준비 중</span>') +
+        '<div class="replies">' + (q.replies || []).map(function(r){
+          return '<div class="reply" data-rid="' + esc(r.id) + '"><div class="rtop"><b>' + esc(r.name || '익명') + '</b><span>' + fmt(r.time) + '</span>' +
+            '<span class="qact"><button type="button" data-act="r-del">삭제</button></span></div><div class="rtext">' + esc(r.text) + '</div></div>';
+        }).join('') + '</div>' +
+        '<div class="rbar"><button type="button" class="reply-btn" data-act="r-open">답글 달기</button></div>' +
         '<div class="qpanel" hidden></div></div>';
     }).join('');
   }
@@ -85,11 +90,39 @@
       panel.querySelector('.pin').focus();
       return;
     }
+    if (act === 'r-open'){
+      if (!panel.hidden && panel.getAttribute('data-mode') === act){ panel.hidden = true; return; }
+      panel.setAttribute('data-mode', act); panel.hidden = false;
+      panel.innerHTML = '<div class="qform edit"><textarea class="r-text" maxlength="1000" placeholder="경험이나 의견을 답글로 남겨 주세요"></textarea>' +
+        '<div class="row end"><input class="r-name" maxlength="20" placeholder="이름 또는 닉네임 (선택)">' + pinBox() + '<span class="pmsg muted"></span>' +
+        '<button type="button" class="btn btn-ghost small" data-act="cancel">취소</button><button type="button" class="btn small" data-act="r-send">답글 올리기</button></div></div>';
+      panel.querySelector('.r-text').focus();
+      return;
+    }
+    if (act === 'r-del'){
+      var rid0 = b.closest('.reply').getAttribute('data-rid');
+      if (!panel.hidden && panel.getAttribute('data-mode') === act && panel.getAttribute('data-rid') === rid0){ panel.hidden = true; return; }
+      panel.setAttribute('data-mode', act); panel.setAttribute('data-rid', rid0); panel.hidden = false;
+      panel.innerHTML = '<div class="prow"><span class="muted" style="font-size:13px">답글 지우기</span>' + pinBox() +
+        '<button type="button" class="btn small btn-red" data-act="r-del-go">지우기</button>' +
+        '<button type="button" class="btn btn-ghost small" data-act="cancel">취소</button><span class="pmsg muted"></span></div>';
+      panel.querySelector('.pin').focus();
+      return;
+    }
     if (act === 'cancel'){ panel.hidden = true; return; }
+    if (act === 'r-send' && !panel.querySelector('.r-text').value.trim()){ say('답글을 적어 주세요.'); return; }
     var pinEl = panel.querySelector('.pin'), pin = pinEl ? pinEl.value.trim() : panel.getAttribute('data-pin');
     if (!/^[0-9]{4}$/.test(pin || '')){ say('비밀번호 숫자 4자리를 적어 주세요.'); return; }
     b.disabled = true; say('확인하는 중…');
-    if (act === 'del-go'){
+    if (act === 'r-send'){
+      post({ action:'reply', id:id, pin:pin, name:panel.querySelector('.r-name').value, text:panel.querySelector('.r-text').value.trim() }).then(function(d){
+        if (d && d.ok){ say('답글이 올라갔습니다.'); loadQ(); } else { say((d && d.error) || '올리지 못했습니다.'); b.disabled = false; }
+      }).catch(function(){ say('올리지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); b.disabled = false; });
+    } else if (act === 'r-del-go'){
+      post({ action:'reply_delete', rid:panel.getAttribute('data-rid'), pin:pin }).then(function(d){
+        if (d && d.ok){ say('지웠습니다.'); loadQ(); } else { say((d && d.error) || '지우지 못했습니다.'); b.disabled = false; }
+      }).catch(function(){ say('지우지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); b.disabled = false; });
+    } else if (act === 'del-go'){
       post({ action:'delete', id:id, pin:pin }).then(function(d){
         if (d && d.ok){ say('지웠습니다.'); loadQ(); } else { say((d && d.error) || '지우지 못했습니다.'); b.disabled = false; }
       }).catch(function(){ say('지우지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); b.disabled = false; });

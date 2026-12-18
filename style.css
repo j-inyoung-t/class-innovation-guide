@@ -260,3 +260,16 @@ mark.hl{background:linear-gradient(transparent 50%,#fde68a 50%);color:inherit;fo
 #about b{font-weight:700;color:#1f1f1f}
 .read-first .rf-body{flex:1}
 .read-first .rf-title{display:block;font-size:14.5px;margin-bottom:4px}
+/* 답글 */
+.replies{margin-top:8px}
+.reply{margin:6px 0 0 14px;padding:7px 10px;border-left:2px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.reply .rtop{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.reply .rtop b{color:var(--text);font-weight:600}
+.reply .rtop .qact{margin-left:auto}
+.reply .rtext{font-size:14px;white-space:pre-wrap;margin-top:2px}
+.rbar{margin-top:8px}
+.reply-btn{border:1px solid var(--line);background:#fff;color:var(--muted);font:inherit;font-size:12.5px;border-radius:999px;padding:2px 11px;cursor:pointer}
+.reply-btn:hover{background:var(--soft);color:var(--text)}
+.qpanel .qform.edit textarea.r-text{min-height:70px}
+.qpanel input.r-name{width:190px;flex:none}
+@media (max-width:600px){.qpanel input.r-name{width:100%}}

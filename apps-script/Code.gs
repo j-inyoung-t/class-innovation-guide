@@ -5,9 +5,14 @@
  * - "공개" 칸을 N 으로 바꾸면 사이트에서 숨겨집니다. 글쓴이가 지운 글은 "삭제"로 바뀝니다.
  * - 글쓴이는 숫자 4자리 비밀번호로 자기 질문을 고치거나 지울 수 있습니다.
  *   비밀번호는 그대로 저장하지 않고 암호화(해시)한 값만 I열에 둡니다.
+ * - 답글은 누구나 달 수 있고 시트 "답글"에 쌓입니다. "공개" 칸을 N 으로 바꾸면 숨겨집니다.
+ *   강사 답변은 시트 "질문"의 "답변" 칸에 쓴 것만 '강사 답변'으로 표시됩니다.
  */
 var SHEET = '질문';
 var HEAD = ['번호', '등록 시각', '이름', '학교급·교과', '질문', '답변', '공개(Y/N)', '답변 시각', '비밀번호(암호화)', '수정 시각'];
+var RSHEET = '답글';
+var RHEAD = ['번호', '질문 번호', '등록 시각', '이름', '내용', '공개(Y/N)', '비밀번호(암호화)'];
+var BLOCKED_NAME = /강사|박진영|관리자|운영자/;   // 답글에서 강사인 척하는 이름 막기
 var NOTIFY = true;        // 새 질문이 오면 메일로 알림
 var MAX_TRY = 5;          // 비밀번호를 10분 동안 이 횟수 넘게 틀리면 잠시 막음
 
@@ -26,6 +31,20 @@ function sheet_() {
   var sh = ss.getSheetByName(SHEET);
   if (!sh) { setup(); sh = ss.getSheetByName(SHEET); }
   if (sh.getRange(1, 9).getValue() !== HEAD[8]) setup(); // 예전 시트에 새 열 제목 추가
+  return sh;
+}
+
+function rsheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(RSHEET);
+  if (!sh) {
+    sh = ss.insertSheet(RSHEET, ss.getNumSheets());
+    sh.getRange(1, 1, 1, RHEAD.length).setValues([RHEAD]).setFontWeight('bold').setBackground('#f1f1ef');
+    sh.setFrozenRows(1);
+    sh.setColumnWidth(5, 520);
+    sh.getRange('E:E').setWrap(true);
+    try { sh.hideColumns(7); } catch (e) {}
+  }
   return sh;
 }
 
@@ -54,6 +73,15 @@ function doGet(e) {
   var sh = sheet_();
   var n = sh.getLastRow();
   var items = [];
+  var rmap = {};
+  var rs = rsheet_(), rn = rs.getLastRow();
+  if (rn > 1) {
+    rs.getRange(2, 1, rn - 1, RHEAD.length).getValues().forEach(function (r) {
+      if (!r[4] || hidden_(r[5])) return;
+      var k = String(r[1]);
+      (rmap[k] = rmap[k] || []).push({ id: r[0], time: r[2] instanceof Date ? r[2].toISOString() : r[2], name: r[3], text: r[4] });
+    });
+  }
   if (n > 1) {
     var rows = sh.getRange(2, 1, n - 1, HEAD.length).getValues();
     rows.forEach(function (r) {
@@ -64,6 +92,7 @@ function doGet(e) {
         time: r[1] instanceof Date ? r[1].toISOString() : r[1],
         name: r[2], tag: r[3], question: r[4], answer: r[5],
         editable: !!r[8],
+        replies: rmap[String(r[0])] || [],
         edited: r[9] instanceof Date ? r[9].toISOString() : (r[9] || '')
       });
     });
@@ -124,6 +153,54 @@ function doPost(e) {
         if (!q2) return json_({ ok: false, error: '질문을 적어 주세요.' });
         sh.getRange(a.row, 3, 1, 3).setValues([[String(d.name || '').trim().slice(0, 20), String(d.tag || '').trim().slice(0, 30), q2.slice(0, 1500)]]);
         sh.getRange(a.row, 10).setValue(new Date());
+        return json_({ ok: true });
+      } finally { lock.releaseLock(); }
+    }
+
+    if (action === 'reply') {
+      var text = String(d.text || '').trim();
+      if (!text) return json_({ ok: false, error: '답글을 적어 주세요.' });
+      if (!/^\d{4}$/.test(pin)) return json_({ ok: false, error: '비밀번호는 숫자 4자리로 적어 주세요.' });
+      var rname = String(d.name || '').trim().slice(0, 20);
+      if (BLOCKED_NAME.test(rname.replace(/\s/g, ''))) return json_({ ok: false, error: '이 이름은 쓸 수 없습니다. 다른 이름을 적어 주세요.' });
+      text = text.slice(0, 1000);
+      var qrow = findRow_(sh, d.id);
+      if (!qrow || hidden_(sh.getRange(qrow, 7).getValue())) return json_({ ok: false, error: '질문을 찾지 못했습니다.' });
+      var c2 = CacheService.getScriptCache();
+      var k2 = 'r_' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, d.id + ':' + text, Utilities.Charset.UTF_8));
+      if (c2.get(k2)) return json_({ ok: true });
+      c2.put(k2, '1', 600);
+      var rsh = rsheet_(), rid;
+      lock.waitLock(10000);
+      try {
+        var m = rsh.getLastRow();
+        rid = m > 1 ? Math.max.apply(null, rsh.getRange(2, 1, m - 1, 1).getValues().map(function (x) { return Number(x[0]) || 0; })) + 1 : 1;
+        rsh.appendRow([rid, d.id, new Date(), rname, text, 'Y', hash_('r' + rid, pin)]);
+      } finally { lock.releaseLock(); }
+      if (NOTIFY) {
+        try {
+          MailApp.sendEmail(Session.getEffectiveUser().getEmail(), '[설명회 질문 게시판] ' + d.id + '번 질문에 새 답글',
+            (rname || '익명') + '\n\n' + text + '\n\n시트: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl());
+        } catch (err) {}
+      }
+      return json_({ ok: true });
+    }
+
+    if (action === 'reply_delete') {
+      if (!/^\d{4}$/.test(pin)) return json_({ ok: false, error: '비밀번호는 숫자 4자리입니다.' });
+      var c3 = CacheService.getScriptCache(), k3 = 'rtry_' + d.rid;
+      var t3 = Number(c3.get(k3) || 0);
+      if (t3 >= MAX_TRY) return json_({ ok: false, error: '비밀번호를 여러 번 틀렸습니다. 10분 뒤에 다시 시도해 주세요.' });
+      var rsh2 = rsheet_();
+      lock.waitLock(10000);
+      try {
+        var rr = findRow_(rsh2, d.rid);
+        if (!rr) return json_({ ok: false, error: '답글을 찾지 못했습니다.' });
+        var rv = rsh2.getRange(rr, 1, 1, RHEAD.length).getValues()[0];
+        if (hidden_(rv[5])) return json_({ ok: false, error: '이미 지워진 답글입니다.' });
+        if (rv[6] !== hash_('r' + rv[0], pin)) { c3.put(k3, String(t3 + 1), 600); return json_({ ok: false, error: '비밀번호가 맞지 않습니다.' }); }
+        c3.remove(k3);
+        rsh2.getRange(rr, 6).setValue('삭제');
         return json_({ ok: true });
       } finally { lock.releaseLock(); }
     }
