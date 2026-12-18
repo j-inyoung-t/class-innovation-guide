@@ -64,6 +64,10 @@ function hash_(id, pin) {
   return Utilities.base64Encode(b);
 }
 
+// 시트가 '+', '=' 로 시작하는 값을 수식으로 바꾸지 않도록 앞에 'h:' 를 붙여 저장합니다.
+function hstore_(h) { return 'h:' + h; }
+function hmatch_(stored, h) { stored = String(stored); return stored === h || stored === 'h:' + h; }
+
 function hidden_(v) {
   var s = String(v).trim().toUpperCase();
   return s === 'N' || s === '삭제';
@@ -121,7 +125,7 @@ function auth_(sh, id, pin) {
   var r = sh.getRange(row, 1, 1, HEAD.length).getValues()[0];
   if (hidden_(r[6])) return { error: '이미 지워진 글입니다.' };
   if (!r[8]) return { error: '비밀번호 없이 올린 글은 고칠 수 없습니다.' };
-  if (r[8] !== hash_(r[0], pin)) {
+  if (!hmatch_(r[8], hash_(r[0], pin))) {
     cache.put(key, String(tries + 1), 600);
     return { error: '비밀번호가 맞지 않습니다.' };
   }
@@ -175,7 +179,7 @@ function doPost(e) {
       try {
         var m = rsh.getLastRow();
         rid = m > 1 ? Math.max.apply(null, rsh.getRange(2, 1, m - 1, 1).getValues().map(function (x) { return Number(x[0]) || 0; })) + 1 : 1;
-        rsh.appendRow([rid, d.id, new Date(), rname, text, 'Y', hash_('r' + rid, pin)]);
+        rsh.appendRow([rid, d.id, new Date(), rname, text, 'Y', hstore_(hash_('r' + rid, pin))]);
       } finally { lock.releaseLock(); }
       if (NOTIFY) {
         try {
@@ -198,7 +202,7 @@ function doPost(e) {
         if (!rr) return json_({ ok: false, error: '답글을 찾지 못했습니다.' });
         var rv = rsh2.getRange(rr, 1, 1, RHEAD.length).getValues()[0];
         if (hidden_(rv[5])) return json_({ ok: false, error: '이미 지워진 답글입니다.' });
-        if (rv[6] !== hash_('r' + rv[0], pin)) { c3.put(k3, String(t3 + 1), 600); return json_({ ok: false, error: '비밀번호가 맞지 않습니다.' }); }
+        if (!hmatch_(rv[6], hash_('r' + rv[0], pin))) { c3.put(k3, String(t3 + 1), 600); return json_({ ok: false, error: '비밀번호가 맞지 않습니다.' }); }
         c3.remove(k3);
         rsh2.getRange(rr, 6).setValue('삭제');
         return json_({ ok: true });
@@ -220,7 +224,7 @@ function doPost(e) {
     try {
       var n = sh.getLastRow();
       id = n > 1 ? Math.max.apply(null, sh.getRange(2, 1, n - 1, 1).getValues().map(function (x) { return Number(x[0]) || 0; })) + 1 : 1;
-      sh.appendRow([id, new Date(), name, tag, q, '', 'Y', '', hash_(id, pin), '']);
+      sh.appendRow([id, new Date(), name, tag, q, '', 'Y', '', hstore_(hash_(id, pin)), '']);
     } finally { lock.releaseLock(); }
     if (NOTIFY) {
       try {
